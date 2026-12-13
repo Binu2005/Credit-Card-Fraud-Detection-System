@@ -79,10 +79,10 @@ Interactive API documentation is available at <http://127.0.0.1:8001/docs>.
 
 | Member | Ownership recorded in the project brief |
 |---|---|
-| Binu Gayak (R1) | Not specified |
-| Sayushma Khadka (R2) | Not specified |
+| Binu Gayak (R1) | Coordinator and research lead |
+| Sayushma Khadka (R2) | Exploration, preprocessing and plots |
 | Aashish Chand (R3) | Modeling lead and data cleaning |
-| Tanisha Maharjan (R4) | Not specified |
+| Tanisha Maharjan (R4) | Testing and quality |
 
 Features `V1` to `V28` are anonymized. Results depend on the dataset file and
 the pinned software versions; the probability threshold is fixed at 0.5 rather
