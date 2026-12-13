@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>CardWatch | Fraud Detection</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="CardWatch home">
+        <span class="brand-mark">C</span>
+        <span>CardWatch<span class="brand-dot">.</span></span>
+      </a>
+      <div class="status-wrap">
+        <span class="status-indicator" id="status-indicator"></span>
+        <span id="service-status">Connecting to local model</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">TRANSACTION RISK WORKSPACE</p>
+          <h1>Fraud detection,<br><span>made actionable.</span></h1>
+          <p class="hero-description">
+            Score transaction rows with your trained classification models.
+            Predictions run locally on this machine.
+          </p>
+        </div>
+        <div class="hero-stat">
+          <span class="stat-label">BEST TEST PR-AUC</span>
+          <strong id="best-pr-auc">--</strong>
+          <span id="best-model">Loading model results</span>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <section class="panel scoring-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">BATCH SCORING</p>
+              <h2>Analyze transactions</h2>
+            </div>
+            <span class="step-badge">01</span>
+          </div>
+          <p class="muted">
+            Upload rows with Time, V1–V28, and Amount. You may include Class
+            from the supplied dataset for comparison. Up to 500 rows per request.
+          </p>
+
+          <aside class="model-limit-note" role="note">
+            <strong>This model cannot score account-holder details.</strong>
+            <span>
+              It was trained on transaction time, amount, and anonymized V1–V28
+              features. Names, ages, and account or card numbers are not in its
+              training data. Do not enter them here; they cannot be converted
+              into the required features. Class, if present, is only compared
+              with the prediction and is never used as a model input.
+            </span>
+          </aside>
+
+          <label class="upload-zone" for="csv-file">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong id="file-label">Choose a transaction CSV</strong>
+            <span>or drop a file here</span>
+            <input id="csv-file" type="file" accept=".csv,text/csv">
+          </label>
+          <a class="template-link" href="/assets/transaction_template.csv" download>
+            Download the required CSV header
+          </a>
+          <a class="template-link sample-link" href="/api/sample-data" download>
+            Download 100 labeled rows from the held-out dataset
+          </a>
+
+          <div class="field-grid">
+            <label>
+              <span>Model</span>
+              <select id="model-select">
+                <option>Loading models…</option>
+              </select>
+            </label>
+            <label>
+              <span>Decision threshold</span>
+              <div class="threshold-wrap">
+                <input id="threshold" type="number" min="0" max="1" step="0.01" value="0.50">
+                <span>0–1</span>
+              </div>
+            </label>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button class="primary-button" id="score-button" type="button" disabled>
+            <span>Score transactions</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p class="privacy-note">Your uploaded file is processed in memory and is not saved.</p>
+        </section>
+
+        <section class="panel results-panel" aria-live="polite">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">LATEST RUN</p>
+              <h2>Scoring results</h2>
+            </div>
+            <span class="step-badge">02</span>
+          </div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-graphic" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong>Results will appear here</strong>
+            <p>Upload a CSV and run a prediction to see transaction risk scores.</p>
+          </div>
+          <div id="result-summary" class="result-summary hidden">
+            <div class="summary-tile neutral-tile">
+              <span>Transactions analyzed</span>
+              <strong id="transaction-count">0</strong>
+            </div>
+            <div class="summary-tile fraud-tile">
+              <span>Fraud majority</span>
+              <strong id="fraud-count">0</strong>
+            </div>
+            <div class="summary-tile clear-tile">
+              <span>Legitimate majority</span>
+              <strong id="legitimate-count">0</strong>
+            </div>
+            <div class="summary-tile uncertain-tile">
+              <span>No consensus</span>
+              <strong id="uncertain-count">0</strong>
+            </div>
+          </div>
+          <p id="result-explainer" class="result-explainer hidden">
+            The overall result is the majority vote. Individual model probabilities
+            and the vote split are shown below; tied votes are marked No consensus.
+          </p>
+          <div class="table-wrap hidden" id="table-wrap">
+            <table>
+              <thead id="results-head"></thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel metrics-panel">
+        <div class="panel-heading metrics-heading">
+          <div>
+            <p class="eyebrow">HELD-OUT TEST PERFORMANCE</p>
+            <h2>Model comparison</h2>
+          </div>
+          <span class="metric-note">PR-AUC is the primary metric</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>MODEL</th><th>PR-AUC</th><th>ROC-AUC</th>
+                <th>PRECISION</th><th>RECALL</th><th>F1</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-body">
+              <tr><td colspan="6" class="muted">Loading evaluation results…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">Metrics use the stratified test split. Precision, recall, and F1 use a fixed 0.50 probability threshold.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>CardWatch</span>
+      <span>Local inference · AIM 402 · Group 5</span>
+    </footer>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

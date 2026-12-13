@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+data/raw/*
+data/processed/*
+models/*.joblib
+/creditcard.csv
+/creditcard_clean.csv
+.DS_Store
+
+# Before your first push, run `git status` and check that none of the "do not push" items are listed.
